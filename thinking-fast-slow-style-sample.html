@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>快思慢想｜讀書會簡報</title>
+  <style>
+    :root {
+      --forest: #234b39;
+      --forest-deep: #18392b;
+      --sage: #66806e;
+      --sage-light: #afc0b3;
+      --paper: #eef0eb;
+      --paper-2: #e0e4dd;
+      --paper-3: #cdd4cc;
+      --ink: #202622;
+      --muted: #5f6962;
+      --white: #fbfcf8;
+      --coral: #a75950;
+      --mustard: #c8a94c;
+      --blue: #587789;
+      --w-regular: 400;
+      --w-medium: 500;
+      --w-semibold: 600;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+    body {
+      background: #d0d4cd;
+      color: var(--ink);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      letter-spacing: 0;
+    }
+    button { font: inherit; }
+
+    .viewport { position: fixed; inset: 0 0 58px; overflow: hidden; }
+    .stage {
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 1440px; height: 810px;
+      transform-origin: center;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgba(22, 34, 27, .2);
+    }
+    .slide { position: absolute; inset: 0; display: none; overflow: hidden; background: var(--paper); }
+    .slide.active { display: block; }
+    .slide h1, .slide h2, .slide h3, .slide p, .slide blockquote { margin-top: 0; }
+
+    .section-tag {
+      margin: 0 0 18px;
+      color: var(--sage);
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: var(--w-medium);
+    }
+    .section-tag.light { color: #bcd0c2; }
+    .title {
+      margin: 0;
+      color: var(--ink);
+      font-size: 52px;
+      line-height: 1.18;
+      font-weight: var(--w-semibold);
+    }
+    .body {
+      color: #445047;
+      font-size: 21px;
+      line-height: 1.58;
+      font-weight: var(--w-regular);
+    }
+    .body strong { color: var(--ink); font-weight: var(--w-semibold); }
+    .page-mark {
+      position: absolute;
+      right: 52px; top: 38px;
+      color: #7a847d;
+      font-size: 14px;
+      font-weight: var(--w-regular);
+    }
+    .source {
+      position: absolute;
+      left: 58px; bottom: 22px;
+      color: #7d867f;
+      font-size: 11px;
+      font-weight: var(--w-regular);
+    }
+    .rule { height: 1px; background: #b9c0b9; }
+
+    .nav {
+      position: fixed;
+      left: 50%; bottom: 10px;
+      transform: translateX(-50%);
+      display: flex; align-items: center; gap: 12px;
+      z-index: 20;
+    }
+    .nav button {
+      width: 38px; height: 38px; padding: 0;
+      border: 1px solid #aab2ab;
+      border-radius: 50%;
+      background: rgba(251,252,248,.94);
+      color: var(--forest);
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+    }
+    .nav button:hover { background: white; }
+    .nav button:disabled { opacity: .32; cursor: default; }
+    .counter { min-width: 72px; text-align: center; color: #536058; font-size: 13px; font-weight: var(--w-medium); }
+
+    /* 01 cover */
+    .cover { background: var(--forest-deep); color: var(--white); }
+    .cover::before {
+      content: "FAST / SLOW";
+      position: absolute;
+      left: 58px; top: 18px;
+      color: rgba(255,255,255,.06);
+      font-size: 155px;
+      line-height: 1;
+      font-weight: var(--w-semibold);
+      white-space: nowrap;
+    }
+    .cover-copy { position: absolute; left: 70px; top: 88px; width: 770px; z-index: 2; }
+    .cover-label { margin: 0 0 34px; color: #adc3b4; font-size: 16px; font-weight: var(--w-medium); }
+    .cover h1 { margin: 0; color: var(--white); font-size: 126px; line-height: .96; font-weight: var(--w-semibold); }
+    .cover h1 span { display: block; margin-left: 138px; color: #dbe5dd; }
+    .cover-subtitle { margin: 46px 0 0; width: 630px; color: #ecf2ed; font-size: 34px; line-height: 1.45; font-weight: var(--w-regular); }
+    .cover-note { position: absolute; left: 74px; bottom: 64px; color: #9eb7a5; font-size: 16px; font-weight: var(--w-regular); }
+    .book-stage {
+      position: absolute;
+      right: 42px; top: 66px;
+      width: 470px; height: 674px;
+      background: var(--paper);
+      transform: rotate(2.8deg);
+      box-shadow: 22px 30px 0 rgba(0,0,0,.18);
+      z-index: 3;
+    }
+    .book-stage img { width: 100%; height: 100%; padding: 12px; object-fit: contain; object-position: center; background: var(--paper); }
+    .book-caption { position: absolute; right: 492px; bottom: 54px; color: #a8b9ad; font-size: 12px; font-weight: var(--w-regular); transform: rotate(-90deg); transform-origin: right bottom; }
+
+    /* 02 systems */
+    .systems { padding: 54px 64px; }
+    .systems-intro { width: 1020px; margin: 15px 0 34px; font-size: 22px; line-height: 1.55; color: var(--muted); font-weight: var(--w-regular); }
+    .systems-stage { display: grid; grid-template-columns: 1fr 110px 1fr; align-items: stretch; height: 420px; border-top: 1px solid #b6beb7; border-bottom: 1px solid #b6beb7; }
+    .system { padding: 34px 42px 28px 0; position: relative; }
+    .system.slow { padding-left: 44px; padding-right: 0; }
+    .system-index { color: var(--forest); font-size: 68px; line-height: 1; font-weight: var(--w-semibold); }
+    .system h2 { margin: 8px 0 8px; font-size: 32px; font-weight: var(--w-semibold); }
+    .system-meta { margin: 0 0 22px; color: var(--sage); font-size: 18px; font-weight: var(--w-medium); }
+    .system ul { margin: 0; padding-left: 22px; color: #465148; font-size: 20px; line-height: 1.68; font-weight: var(--w-regular); }
+    .system-formula { position: absolute; left: 0; bottom: 28px; color: var(--ink); font-size: 35px; font-weight: var(--w-semibold); }
+    .slow .system-formula { left: 44px; }
+    .handoff { display: grid; place-items: center; border-left: 1px solid #b6beb7; border-right: 1px solid #b6beb7; color: var(--forest); }
+    .handoff span { writing-mode: vertical-rl; font-size: 16px; line-height: 1.8; font-weight: var(--w-medium); }
+    .systems-bottom { margin: 26px 0 0; display: grid; grid-template-columns: 210px 1fr; gap: 28px; align-items: baseline; }
+    .systems-bottom strong { color: var(--forest); font-size: 24px; font-weight: var(--w-semibold); }
+    .systems-bottom span { color: #4d5850; font-size: 20px; line-height: 1.5; font-weight: var(--w-regular); }
+
+    /* 03 ease */
+    .ease { padding: 52px 62px; }
+    .ease-head { display: flex; justify-content: space-between; align-items: end; }
+    .ease-head p { width: 430px; margin: 0 0 6px; color: var(--muted); font-size: 18px; line-height: 1.5; font-weight: var(--w-regular); }
+    .truth-test { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
+    .truth-choice { min-height: 172px; padding: 28px 30px; border: 1px solid #aeb7af; background: #f5f6f2; }
+    .truth-choice small { display: block; margin-bottom: 26px; color: var(--sage); font-size: 14px; font-weight: var(--w-medium); }
+    .truth-choice p { margin: 0; }
+    .truth-choice.hard p { color: #9ca59e; font-family: "PMingLiU", "Noto Serif TC", serif; font-size: 35px; font-weight: var(--w-regular); }
+    .truth-choice.easy { border: 3px solid var(--forest); background: var(--white); }
+    .truth-choice.easy p { color: var(--ink); font-size: 39px; font-weight: var(--w-semibold); }
+    .truth-answer { margin: 18px 0 0; color: var(--coral); font-size: 18px; font-weight: var(--w-semibold); }
+    .ease-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 54px; margin-top: 24px; padding-top: 24px; border-top: 1px solid #b6beb7; }
+    .ease-principle { color: var(--ink); font-size: 25px; line-height: 1.5; font-weight: var(--w-semibold); }
+    .browser-story { position: relative; padding: 36px 26px 20px; background: var(--paper-2); }
+    .browser-story::before { content: "●  ●  ●     search result · sponsored"; position: absolute; left: 18px; right: 18px; top: 11px; color: #7b857d; font-size: 11px; font-weight: var(--w-regular); }
+    .browser-story h2 { margin: 0 0 9px; color: var(--forest); font-size: 22px; font-weight: var(--w-semibold); }
+    .browser-story p { margin: 0; color: #465148; font-size: 17px; line-height: 1.55; font-weight: var(--w-regular); }
+    .browser-story strong { color: var(--coral); font-weight: var(--w-semibold); }
+
+    /* 04 exposure */
+    .exposure { padding: 52px 62px; }
+    .exposure-title-row { display: grid; grid-template-columns: 1fr 430px; gap: 48px; align-items: end; }
+    .exposure-title-row p { margin: 0 0 4px; color: var(--muted); font-size: 19px; line-height: 1.55; font-weight: var(--w-regular); }
+    .ad-sequence { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 38px; }
+    .ad { height: 210px; padding: 22px; border: 1px solid #aeb7af; background: #f5f6f2; position: relative; }
+    .ad:nth-child(2) { background: #e9ece6; }
+    .ad:nth-child(3) { background: #dce3db; border-color: #8ca090; }
+    .ad:nth-child(4) { background: var(--forest); color: white; border-color: var(--forest); }
+    .ad small { color: var(--sage); font-size: 13px; font-weight: var(--w-medium); }
+    .ad:nth-child(4) small { color: #bcd0c2; }
+    .ad strong { position: absolute; left: 22px; bottom: 22px; font-size: 33px; line-height: 1.05; font-weight: var(--w-semibold); }
+    .exposure-flow { display: grid; grid-template-columns: 1fr 52px 1fr 52px 1fr; align-items: center; margin-top: 30px; }
+    .exposure-flow span { color: var(--ink); font-size: 21px; text-align: center; font-weight: var(--w-semibold); }
+    .exposure-flow b { color: var(--sage); text-align: center; font-size: 28px; font-weight: var(--w-regular); }
+    .exposure-counter { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; margin-top: 30px; padding-top: 22px; border-top: 1px solid #b6beb7; }
+    .exposure-counter p { margin: 0; color: #465148; font-size: 18px; line-height: 1.52; font-weight: var(--w-regular); }
+    .exposure-counter strong { color: var(--forest); font-weight: var(--w-semibold); }
+    .exposure-counter .warning { padding-left: 22px; border-left: 5px solid var(--coral); }
+
+    /* 05 substitution */
+    .substitution { padding: 52px 62px; }
+    .swap-stage { display: grid; grid-template-columns: 1fr 150px 1fr; gap: 0; margin-top: 34px; border-top: 1px solid #b6beb7; border-bottom: 1px solid #b6beb7; }
+    .question-side { padding: 31px 38px 30px 0; }
+    .question-side.shortcut { padding-left: 38px; padding-right: 0; }
+    .question-side small { display: block; margin-bottom: 13px; color: var(--sage); font-size: 14px; font-weight: var(--w-medium); }
+    .question-side h2 { margin: 0 0 28px; min-height: 76px; color: var(--ink); font-size: 30px; line-height: 1.3; font-weight: var(--w-semibold); }
+    .question-side p { margin: 0; color: #536057; font-size: 18px; line-height: 1.55; font-weight: var(--w-regular); }
+    .swap-word { display: grid; place-items: center; background: var(--forest); color: white; }
+    .swap-word span { font-size: 33px; font-weight: var(--w-semibold); writing-mode: vertical-rl; }
+    .second-example { display: grid; grid-template-columns: 1fr 150px 1fr; margin-top: 18px; color: #4b564e; font-size: 18px; font-weight: var(--w-regular); }
+    .second-example span:nth-child(2) { text-align: center; color: var(--sage); font-size: 24px; }
+    .affect-line { margin-top: 30px; padding: 22px 28px; background: var(--paper-2); color: var(--ink); font-size: 22px; line-height: 1.52; font-weight: var(--w-medium); }
+    .affect-line strong { color: var(--coral); font-weight: var(--w-semibold); }
+
+    /* 06 WYSIATI */
+    .wysiati { padding: 50px 62px; }
+    .wysiati-top { display: grid; grid-template-columns: 1fr 470px; gap: 56px; align-items: end; }
+    .acronym { margin: 0; color: var(--forest); font-size: 74px; line-height: .95; font-weight: var(--w-semibold); }
+    .acronym-sub { margin: 10px 0 0; color: var(--sage); font-size: 16px; font-weight: var(--w-medium); }
+    .wysiati-thesis { margin: 0; color: var(--ink); font-size: 25px; line-height: 1.48; font-weight: var(--w-semibold); }
+    .view-stage { display: grid; grid-template-columns: 1.05fr .95fr; gap: 44px; margin-top: 38px; }
+    .visible-fragment { padding: 32px 34px; background: var(--forest); color: white; min-height: 330px; }
+    .visible-fragment small { color: #bcd0c2; font-size: 14px; font-weight: var(--w-medium); }
+    .visible-fragment h2 { margin: 24px 0 20px; font-size: 35px; line-height: 1.3; font-weight: var(--w-semibold); }
+    .visible-fragment p { margin: 0; color: #e5ede7; font-size: 18px; line-height: 1.55; font-weight: var(--w-regular); }
+    .missing-evidence { padding-top: 18px; }
+    .missing-evidence h2 { margin: 0 0 18px; color: var(--coral); font-size: 26px; font-weight: var(--w-semibold); }
+    .missing-evidence ol { margin: 0; padding: 0; list-style: none; counter-reset: missing; }
+    .missing-evidence li { counter-increment: missing; position: relative; padding: 16px 0 16px 50px; border-top: 1px solid #b6beb7; color: #465148; font-size: 19px; line-height: 1.45; font-weight: var(--w-regular); }
+    .missing-evidence li::before { content: counter(missing); position: absolute; left: 8px; color: var(--sage); font-weight: var(--w-semibold); }
+    .wysiati-bottom { margin: 28px 0 0; color: var(--forest); font-size: 22px; font-weight: var(--w-semibold); }
+
+    /* 07 causal */
+    .causal { background: var(--forest-deep); color: white; }
+    .causal-copy { position: absolute; left: 64px; top: 52px; width: 770px; }
+    .causal .title { color: white; }
+    .cause-flow { display: flex; align-items: center; gap: 10px; margin: 26px 0 36px; color: #c8d7cd; font-size: 16px; font-weight: var(--w-medium); }
+    .cause-flow b { color: #74917d; font-weight: var(--w-regular); }
+    .wallet-quote { margin: 0; font-family: "Noto Serif TC", "Songti TC", serif; font-size: 34px; line-height: 1.52; font-weight: var(--w-medium); }
+    .first-answer { display: flex; align-items: baseline; gap: 24px; margin-top: 26px; }
+    .first-answer small { color: #9eb8a6; font-size: 15px; font-weight: var(--w-medium); }
+    .first-answer strong { color: white; font-size: 58px; font-weight: var(--w-semibold); }
+    .alternatives { position: absolute; right: 54px; top: 52px; width: 470px; bottom: 52px; padding: 34px 36px; background: var(--paper); color: var(--ink); }
+    .alternatives h2 { margin: 0 0 22px; color: var(--forest); font-size: 27px; font-weight: var(--w-semibold); }
+    .alternatives ul { margin: 0 0 26px; padding: 0; list-style: none; }
+    .alternatives li { padding: 13px 0; border-top: 1px solid #bcc3bc; color: #49544c; font-size: 19px; font-weight: var(--w-regular); }
+    .causal-check { padding-top: 20px; border-top: 1px solid #aeb7af; color: var(--ink); font-size: 17px; line-height: 1.55; font-weight: var(--w-medium); }
+    .causal-note { position: absolute; left: 64px; bottom: 60px; width: 700px; color: #bfd0c3; font-size: 18px; line-height: 1.55; font-weight: var(--w-regular); }
+
+    /* 08 Linda */
+    .linda { padding: 45px 58px; }
+    .linda .title { font-size: 45px; }
+    .linda-head { display: grid; grid-template-columns: 1fr 450px; gap: 50px; align-items: end; }
+    .linda-desc { margin: 0; color: #4d5950; font-size: 18px; line-height: 1.5; font-weight: var(--w-regular); }
+    .option-title { margin: 24px 0 12px; color: var(--forest); font-size: 18px; font-weight: var(--w-semibold); }
+    .linda-options { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(4,1fr); grid-auto-flow: column; gap: 0 38px; margin: 0; padding: 0; list-style: none; counter-reset: option; }
+    .linda-options li { counter-increment: option; position: relative; min-height: 51px; padding: 14px 14px 13px 46px; border-top: 1px solid #bcc3bc; color: #3f4942; font-size: 17px; line-height: 1.35; font-weight: var(--w-regular); }
+    .linda-options li:nth-child(4), .linda-options li:nth-child(8) { border-bottom: 1px solid #bcc3bc; }
+    .linda-options li::before { content: counter(option); position: absolute; left: 9px; top: 13px; color: var(--sage); font-weight: var(--w-semibold); }
+    .linda-options .focus { color: var(--ink); font-weight: var(--w-semibold); }
+    .answer-cover { position: absolute; left: 58px; right: 58px; bottom: 38px; height: 108px; display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0 26px; background: var(--forest); color: white; cursor: pointer; z-index: 4; }
+    .answer-cover p { margin: 0; font-size: 21px; font-weight: var(--w-medium); }
+    .answer-cover button { border: 1px solid #a9c0af; background: transparent; color: white; padding: 10px 16px; cursor: pointer; font-size: 15px; font-weight: var(--w-medium); }
+    .answer-reveal { position: absolute; left: 58px; right: 58px; bottom: 38px; height: 108px; display: grid; grid-template-columns: 330px 1fr; align-items: center; padding: 0 26px; background: var(--forest); color: white; }
+    .answer-reveal strong { font-size: 22px; font-weight: var(--w-semibold); }
+    .answer-reveal span { color: #dce7df; font-size: 17px; line-height: 1.45; font-weight: var(--w-regular); }
+
+    /* 09 base rate */
+    .base-rate { padding: 50px 62px; }
+    .base-head { display: grid; grid-template-columns: 1fr 520px; gap: 50px; align-items: end; }
+    .base-head p { margin: 0; color: var(--muted); font-size: 18px; line-height: 1.5; font-weight: var(--w-regular); }
+    .taxi-board { display: grid; grid-template-columns: 420px 1fr; gap: 42px; margin-top: 32px; }
+    .base-bars { padding: 26px 30px; background: var(--forest); color: white; }
+    .base-bars h2 { margin: 0 0 22px; font-size: 20px; font-weight: var(--w-semibold); }
+    .bar-row { margin-bottom: 19px; }
+    .bar-label { display: flex; justify-content: space-between; margin-bottom: 7px; font-size: 16px; font-weight: var(--w-medium); }
+    .bar { height: 20px; background: rgba(255,255,255,.14); }
+    .bar i { display: block; height: 100%; background: #b7ccb9; }
+    .bar.blue i { background: #91afc0; }
+    .witness { margin: 26px 0 0; color: #dfe9e2; font-size: 18px; line-height: 1.5; font-weight: var(--w-regular); }
+    .witness strong { color: white; font-size: 28px; font-weight: var(--w-semibold); }
+    .math-board { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+    .math-step { padding: 18px 0; border-top: 1px solid #bcc3bc; }
+    .math-step small { display: block; color: var(--sage); font-size: 13px; font-weight: var(--w-medium); }
+    .math-step p { margin: 8px 0 0; color: #414c44; font-size: 18px; line-height: 1.4; font-weight: var(--w-regular); }
+    .math-step strong { color: var(--ink); font-size: 28px; font-weight: var(--w-semibold); }
+    .posterior { grid-column: 1 / -1; margin-top: 12px; padding: 22px 26px; background: var(--paper-2); display: flex; justify-content: space-between; align-items: center; }
+    .posterior span { color: #465148; font-size: 19px; font-weight: var(--w-medium); }
+    .posterior strong { color: var(--coral); font-size: 42px; font-weight: var(--w-semibold); }
+    .base-takeaway { margin: 24px 0 0; color: var(--forest); font-size: 22px; line-height: 1.45; font-weight: var(--w-semibold); }
+
+    /* 10 regression */
+    .regression { padding: 48px 60px; }
+    .reg-head { display: flex; justify-content: space-between; align-items: end; }
+    .teacher-claim { width: 430px; margin: 0; padding-left: 20px; border-left: 5px solid var(--coral); color: var(--ink); font-size: 20px; line-height: 1.48; font-weight: var(--w-semibold); }
+    .reg-map { margin-top: 32px; border-top: 1px solid #b6beb7; border-bottom: 1px solid #b6beb7; }
+    .reg-row { display: grid; grid-template-columns: 1fr 60px 1fr 60px 1fr; align-items: center; min-height: 115px; }
+    .reg-row + .reg-row { border-top: 1px solid #b6beb7; }
+    .reg-node { padding: 20px 24px; }
+    .reg-node small { display: block; color: var(--sage); font-size: 13px; font-weight: var(--w-medium); }
+    .reg-node strong { display: block; margin-top: 7px; color: var(--ink); font-size: 24px; line-height: 1.28; font-weight: var(--w-semibold); }
+    .reg-arrow { color: var(--sage); text-align: center; font-size: 28px; font-weight: var(--w-regular); }
+    .toward-average { background: var(--forest); color: white; min-height: 115px; display: grid; place-items: center; padding: 18px; text-align: center; }
+    .toward-average strong { color: white; font-size: 23px; font-weight: var(--w-semibold); }
+    .reg-explain { display: grid; grid-template-columns: 1fr 1fr; gap: 52px; margin-top: 26px; }
+    .reg-explain h2 { margin: 0 0 10px; color: var(--forest); font-size: 23px; font-weight: var(--w-semibold); }
+    .reg-explain p { margin: 0; color: #465148; font-size: 18px; line-height: 1.55; font-weight: var(--w-regular); }
+
+    /* 11 prospect */
+    .prospect .green-field { position: absolute; inset: 0 auto 0 0; width: 38%; background: var(--forest); }
+    .prospect-left { position: absolute; inset: 0 auto 0 0; width: 38%; padding: 68px 64px 48px; color: white; display: flex; flex-direction: column; }
+    .prospect-left .section-tag { color: #c1d1c5; }
+    .prospect-left h1 { margin: 0; width: 380px; color: white; font-size: 55px; line-height: 1.22; font-weight: var(--w-semibold); }
+    .prospect-lead { margin: 32px 0 0; width: 430px; color: #e6eee8; font-size: 21px; line-height: 1.62; font-weight: var(--w-regular); }
+    .loss-line { margin-top: auto; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.34); }
+    .loss-line strong { display: block; color: white; font-size: 41px; font-weight: var(--w-semibold); }
+    .loss-line span { display: block; margin-top: 10px; color: #d7e3da; font-size: 18px; line-height: 1.5; font-weight: var(--w-regular); }
+    .prospect-right { position: absolute; inset: 0 0 0 38%; padding: 62px 64px 46px 72px; }
+    .map-label { margin: 0; color: var(--sage); font-size: 15px; font-weight: var(--w-medium); }
+    .map-title { margin: 9px 0 13px; width: 720px; color: var(--ink); font-size: 33px; line-height: 1.2; font-weight: var(--w-semibold); }
+    .map-copy { margin: 0; width: 670px; color: #455047; font-size: 19px; line-height: 1.58; font-weight: var(--w-regular); }
+    .reference { display: grid; grid-template-columns: 1fr 1fr; width: 600px; margin-top: 28px; border-top: 1px solid #b6beb7; border-bottom: 1px solid #b6beb7; }
+    .reference div { padding: 18px 22px; }
+    .reference div + div { border-left: 1px solid #b6beb7; }
+    .reference small { display: block; margin-bottom: 8px; color: var(--muted); font-size: 14px; font-weight: var(--w-medium); }
+    .reference strong { color: var(--forest); font-size: 27px; font-weight: var(--w-semibold); }
+    .reference .loss strong { color: var(--coral); }
+    .endowment { position: absolute; left: 72px; bottom: 58px; width: 470px; padding-left: 22px; border-left: 5px solid var(--sage); }
+    .endowment h2 { margin: 0 0 8px; font-size: 25px; font-weight: var(--w-semibold); }
+    .endowment p { margin: 0; color: #4e5951; font-size: 17px; line-height: 1.52; font-weight: var(--w-regular); }
+    .cup-image { position: absolute; right: 2px; bottom: 0; width: 430px; height: 500px; object-fit: contain; object-position: right bottom; }
+
+    /* 12 framing */
+    .framing { padding: 48px 60px; }
+    .framing-layout { display: grid; grid-template-columns: 440px 1fr; gap: 38px; margin-top: 30px; }
+    .bet-board { padding: 28px 30px; background: var(--forest); color: white; }
+    .bet-board h2 { margin: 0 0 20px; font-size: 24px; font-weight: var(--w-semibold); }
+    .bet-row { display: flex; justify-content: space-between; padding: 13px 0; border-top: 1px solid rgba(255,255,255,.25); font-size: 18px; font-weight: var(--w-regular); }
+    .bet-row strong { font-size: 25px; font-weight: var(--w-semibold); }
+    .expected { margin: 20px 0 0; color: #dce8df; font-size: 20px; line-height: 1.45; font-weight: var(--w-medium); }
+    .frame-compare { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid #b6beb7; border-bottom: 1px solid #b6beb7; }
+    .frame-type { padding: 26px 30px; }
+    .frame-type + .frame-type { border-left: 1px solid #b6beb7; }
+    .frame-type .count { color: var(--forest); font-size: 63px; line-height: 1; font-weight: var(--w-semibold); }
+    .frame-type h2 { margin: 12px 0 10px; font-size: 25px; font-weight: var(--w-semibold); }
+    .frame-type p { margin: 0; color: #4b564e; font-size: 17px; line-height: 1.52; font-weight: var(--w-regular); }
+    .hundred-result { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 24px; padding: 22px 28px; background: var(--paper-2); }
+    .hundred-result strong { color: var(--forest); font-size: 31px; font-weight: var(--w-semibold); }
+    .hundred-result span { display: block; margin-top: 5px; color: #536057; font-size: 15px; font-weight: var(--w-medium); }
+    .risk-policy { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-top: 24px; }
+    .risk-policy span { padding-top: 13px; border-top: 3px solid var(--sage); color: #465148; font-size: 15px; line-height: 1.4; font-weight: var(--w-medium); }
+    .framing-note { margin: 20px 0 0; color: var(--coral); font-size: 18px; font-weight: var(--w-semibold); }
+
+    /* 13 selves */
+    .selves { background: var(--forest-deep); color: white; }
+    .selves-paper { position: absolute; inset: 0 0 0 50%; background: var(--paper); }
+    .self-col { position: absolute; top: 52px; width: 570px; }
+    .self-col.experience { left: 64px; }
+    .self-col.memory { left: 766px; color: var(--ink); }
+    .self-col h1 { margin: 0 0 20px; font-size: 41px; line-height: 1.25; font-weight: var(--w-semibold); }
+    .experience h1 { color: white; }
+    .self-copy { margin: 0 0 22px; font-size: 20px; line-height: 1.58; font-weight: var(--w-regular); }
+    .experience .self-copy { color: #dfe9e2; }
+    .memory .self-copy { color: #4a554d; }
+    .self-question { padding-top: 16px; border-top: 1px solid rgba(255,255,255,.28); font-size: 22px; line-height: 1.45; font-weight: var(--w-semibold); }
+    .memory .self-question { border-top-color: #b6beb7; color: var(--forest); }
+    .timeline { position: absolute; left: 64px; right: 64px; bottom: 50px; height: 228px; display: grid; grid-template-columns: 1fr 1fr; gap: 86px; }
+    .timeline-half { position: relative; padding-top: 26px; border-top: 1px solid rgba(255,255,255,.3); }
+    .timeline-half.memory-line { border-top-color: #b6beb7; color: var(--ink); }
+    .timeline-half h2 { margin: 0 0 18px; font-size: 22px; font-weight: var(--w-semibold); }
+    .moments { display: flex; align-items: end; gap: 8px; height: 90px; }
+    .moments i { flex: 1; display: block; background: #98b09f; }
+    .memory-line .moments i { background: #aab8ad; opacity: .35; }
+    .memory-line .moments i.peak, .memory-line .moments i.end { background: var(--coral); opacity: 1; }
+    .timeline-half p { margin: 12px 0 0; color: #cbd9cf; font-size: 14px; font-weight: var(--w-regular); }
+    .memory-line p { color: #5a655d; }
+
+    /* 14 families */
+    .families { padding: 48px 58px; }
+    .families-head { display: grid; grid-template-columns: 1fr 420px; gap: 50px; align-items: end; }
+    .families-head p { margin: 0; color: var(--forest); font-size: 23px; line-height: 1.48; font-weight: var(--w-semibold); }
+    .family-grid { display: grid; grid-template-columns: repeat(5,1fr); margin-top: 34px; border-top: 1px solid #b6beb7; border-bottom: 1px solid #b6beb7; }
+    .family { min-height: 480px; padding: 28px 22px; position: relative; }
+    .family + .family { border-left: 1px solid #b6beb7; }
+    .family-no { color: var(--sage-light); font-size: 58px; line-height: 1; font-weight: var(--w-semibold); }
+    .family h2 { margin: 26px 0 18px; color: var(--forest); font-size: 25px; line-height: 1.35; font-weight: var(--w-semibold); }
+    .family p { margin: 0; color: #4b564e; font-size: 16px; line-height: 1.55; font-weight: var(--w-regular); }
+    .family strong { position: absolute; left: 22px; right: 22px; bottom: 28px; padding-top: 16px; border-top: 3px solid var(--sage); color: var(--ink); font-size: 16px; line-height: 1.45; font-weight: var(--w-medium); }
+    .family:nth-child(3) strong { border-color: var(--blue); }
+    .family:nth-child(4) strong { border-color: var(--coral); }
+    .family:nth-child(5) strong { border-color: var(--mustard); }
+
+    /* 15 reflection */
+    .reflection { background: var(--forest-deep); color: white; }
+    .reflection::after { content: "?"; position: absolute; right: 58px; top: -70px; color: rgba(255,255,255,.05); font-family: Georgia, serif; font-size: 680px; line-height: 1; font-weight: var(--w-regular); }
+    .reflection-copy { position: absolute; left: 68px; top: 52px; width: 930px; z-index: 2; }
+    .reflection .title { color: white; font-size: 54px; }
+    .reflection-intro { margin: 24px 0 20px; color: #dbe6de; font-size: 20px; line-height: 1.58; font-weight: var(--w-regular); }
+    .balance { margin: 0 0 28px; padding-left: 22px; border-left: 5px solid #aac0b0; color: white; font-size: 25px; line-height: 1.5; font-weight: var(--w-semibold); }
+    .questions { margin: 0; padding: 0; list-style: none; counter-reset: q; width: 950px; }
+    .questions li { counter-increment: q; position: relative; padding: 16px 0 16px 56px; border-top: 1px solid rgba(255,255,255,.22); color: #f0f4f1; font-size: 20px; line-height: 1.42; font-weight: var(--w-medium); }
+    .questions li:last-child { border-bottom: 1px solid rgba(255,255,255,.22); }
+    .questions li::before { content: counter(q); position: absolute; left: 9px; color: #9eb8a6; font-weight: var(--w-semibold); }
+    .reflection-close { margin: 24px 0 0; width: 980px; color: #bcd0c2; font-size: 17px; line-height: 1.5; font-weight: var(--w-regular); }
+    .final-mark { position: absolute; right: 70px; bottom: 58px; color: white; font-size: 16px; font-weight: var(--w-medium); z-index: 2; }
+
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      html, body { overflow: visible; background: white; }
+      .viewport { position: static; overflow: visible; }
+      .stage { position: static; width: 1440px; height: auto; transform: none !important; box-shadow: none; }
+      .slide { position: relative; display: block !important; width: 1440px; height: 810px; break-after: page; }
+      .nav { display: none; }
+    }
+    /* v4: argument-led editorial system */
+    :root { --forest:#1f4a38; --forest-deep:#153729; --paper:#f1f1ec; --paper-2:#e2e5de; --paper-3:#cbd2ca; --ink:#1d241f; --muted:#58635b; --coral:#b75348; --w-regular:400; --w-medium:500; --w-semibold:700; }
+    body { background:#252b27; }
+    .stage { box-shadow:0 28px 80px rgba(0,0,0,.34); }
+    .slide { box-shadow:inset 0 0 0 3px var(--ink); }
+    .slide::before { content:""; position:absolute; left:34px; right:34px; top:27px; height:1px; background:rgba(31,74,56,.28); z-index:1; }
+    .cover::before,.causal::before,.selves::before,.reflection::before { left:34px; right:34px; top:27px; height:1px; background:rgba(255,255,255,.24); font-size:0; }
+    .section-tag { margin-bottom:14px; color:var(--forest); font-size:14px; font-weight:500; }
+    .title { max-width:940px; font-size:56px; line-height:1.16; font-weight:700; }
+    .title em,.wysiati-thesis em { color:var(--coral); font-style:normal; }
+    .body,p,li { font-weight:400; }
+    .page-mark { top:42px; right:56px; font-weight:400; }
+    .page-mark { white-space:nowrap; }
+    .page-mark::before { content:"THINKING, FAST AND SLOW  ·  "; color:#97a098; }
+    .source { font-size:12px; }
+
+    .cover { background:var(--forest-deep); }
+    .cover-copy { left:610px; top:116px; width:730px; }
+    .cover-label { margin-bottom:28px; font-size:15px; font-weight:500; }
+    .cover h1 { font-size:120px; line-height:.96; font-weight:700; }
+    .cover h1 span { display:inline; margin-left:0; color:#e0ffb3; }
+    .cover-subtitle { width:690px; margin-top:40px; padding-top:30px; border-top:1px solid rgba(255,255,255,.35); font-size:34px; line-height:1.45; font-weight:400; }
+    .cover-note { left:612px; bottom:72px; font-size:17px; }
+    .book-stage { left:82px; right:auto; top:83px; width:410px; height:594px; transform:rotate(-2deg); box-shadow:17px 19px 0 #0b241a,20px 22px 0 rgba(255,255,255,.25); }
+    .book-caption { left:510px; right:auto; bottom:88px; transform:rotate(-90deg); }
+
+    .systems { padding:70px 66px 52px; }
+    .systems .title { width:620px; font-size:62px; }
+    .systems-intro { width:610px; margin:22px 0 0; font-size:21px; }
+    .systems-stage { position:absolute; right:62px; top:118px; width:650px; height:535px; display:block; border:0; }
+    .system { height:242px; padding:30px 34px 26px 156px; border:2px solid var(--ink); background:#f8f8f4; }
+    .system.slow { margin-top:22px; padding:30px 34px 26px 156px; background:var(--forest); color:white; border-color:var(--forest); }
+    .system-index { position:absolute; left:28px; top:28px; font-size:80px; color:#aab8ae; }
+    .slow .system-index { color:#9db4a4; }
+    .system h2 { margin:0 0 5px; font-size:30px; }
+    .slow h2,.slow li,.slow .system-formula { color:white; }
+    .system-meta { margin-bottom:10px; font-size:16px; }
+    .slow .system-meta { color:#bed0c3; }
+    .system ul { font-size:17px; line-height:1.45; }
+    .system-formula,.slow .system-formula { left:auto; right:28px; bottom:22px; font-size:24px; }
+    .handoff { position:absolute; left:-34px; top:226px; width:68px; height:68px; z-index:3; border:2px solid var(--ink); border-radius:50%; background:var(--paper); }
+    .handoff span { writing-mode:horizontal-tb; overflow:hidden; width:0; font-size:0; }
+    .handoff span::after { content:"↓"; display:block; width:64px; font-size:34px; text-align:center; }
+    .systems-bottom { position:absolute; left:66px; bottom:78px; width:570px; display:block; margin:0; padding:24px 0 0; border-top:5px solid var(--coral); }
+    .systems-bottom strong { display:block; margin-bottom:8px; font-size:26px; }
+    .systems-bottom span { font-size:20px; }
+
+    .ease { padding:70px 62px 48px; }
+    .ease-head { align-items:start; }
+    .ease-head .title { width:780px; }
+    .ease-head>p { margin-top:70px; font-size:19px; }
+    .truth-test { gap:0; margin-top:32px; border:2px solid var(--ink); }
+    .truth-choice { min-height:178px; border:0; padding:28px 32px; }
+    .truth-choice+.truth-choice { border-left:2px solid var(--ink); }
+    .truth-choice.easy { border:0; border-left:2px solid var(--ink); background:white; }
+    .truth-answer { margin-top:12px; font-weight:500; }
+    .ease-bottom { gap:36px; margin-top:22px; padding-top:22px; }
+    .ease-principle { margin:0; padding-right:28px; font-size:23px; }
+    .browser-story { padding:36px 28px 22px; border:2px solid var(--ink); background:var(--paper); box-shadow:7px 7px 0 var(--paper-3); }
+
+    .exposure { padding:70px 62px 48px; }
+    .exposure-title-row { grid-template-columns:1fr 410px; }
+    .exposure-title-row .title { width:850px; }
+    .exposure-journey { position:relative; margin-top:46px; height:250px; display:grid; grid-template-columns:repeat(3,1fr); border-top:2px solid var(--ink); border-bottom:2px solid var(--ink); }
+    .exposure-journey::after { content:""; position:absolute; left:16.6%; right:16.6%; top:86px; height:3px; background:var(--forest); z-index:0; }
+    .exposure-step { position:relative; z-index:1; padding:32px 34px; text-align:center; }
+    .exposure-step+.exposure-step { border-left:1px solid #aeb7af; }
+    .exposure-step i { display:grid; place-items:center; width:70px; height:70px; margin:18px auto 22px; border:3px solid var(--forest); border-radius:50%; background:var(--paper); color:var(--forest); font-style:normal; font-size:24px; font-weight:700; }
+    .exposure-step strong { display:block; font-size:27px; }
+    .exposure-step span { display:block; margin-top:7px; color:var(--muted); font-size:17px; }
+    .exposure-step:last-child { background:var(--forest); color:white; }
+    .exposure-step:last-child i { background:var(--forest); color:white; border-color:white; }
+    .exposure-step:last-child span { color:#d9e5dc; }
+    .exposure-counter { margin-top:30px; }
+
+    .substitution { padding:70px 62px 48px; }
+    .swap-stage { margin-top:38px; border:2px solid var(--ink); }
+    .question-side { padding:32px 36px; background:#f8f8f4; }
+    .question-side.shortcut { padding:32px 36px; background:var(--forest); }
+    .question-side.shortcut small,.question-side.shortcut p { color:#cbdad0; }
+    .question-side.shortcut h2 { color:white; }
+    .swap-word { background:var(--coral); }
+    .affect-line { border-left:6px solid var(--coral); }
+
+    .wysiati { padding:70px 62px 48px; }
+    .wysiati-top { grid-template-columns:450px 1fr; align-items:center; }
+    .wysiati-thesis { font-size:31px; line-height:1.4; }
+    .view-stage { grid-template-columns:1.08fr .92fr; gap:0; margin-top:42px; border:2px solid var(--ink); }
+    .visible-fragment { min-height:325px; padding:38px; }
+    .visible-fragment h2 { margin-top:40px; font-size:38px; }
+    .evidence-equation { display:grid; grid-template-columns:1fr auto 1fr auto 1fr; align-items:center; gap:12px; margin-top:42px; }
+    .evidence-equation strong { padding:18px 12px; border-bottom:3px solid #9eb8a6; font-size:23px; text-align:center; }
+    .evidence-equation b { color:#a9bdae; font-size:28px; }
+    .missing-evidence { padding:36px 38px; background:#f8f8f4; }
+    .missing-evidence h2 { color:var(--ink); }
+    .wysiati-bottom { margin-top:22px; padding-left:20px; border-left:6px solid var(--coral); }
+
+    .causal-copy { top:70px; }
+    .causal .title { font-size:52px; }
+    .wallet-quote { font-size:32px; }
+    .alternatives { top:70px; bottom:52px; border:3px solid var(--ink); box-shadow:10px 10px 0 #0b281d; }
+    .alternatives h2 { font-size:21px; color:var(--muted); font-weight:500; }
+
+    .linda { padding:66px 58px 40px; }
+    .linda .title { font-size:48px; }
+    .linda-options { border:2px solid var(--ink); gap:0; }
+    .linda-options li { padding-left:50px; border-top:0; border-bottom:1px solid #bcc3bc; }
+    .linda-options li:nth-child(n+5) { border-left:1px solid #bcc3bc; }
+    .answer-cover,.answer-reveal { height:210px; border:2px solid var(--ink); }
+    .answer-cover { grid-template-columns:1fr auto; }
+    .answer-cover p { font-size:26px; }
+    .answer-reveal { grid-template-columns:390px 1fr; }
+    .answer-reveal strong { font-size:30px; }
+    .answer-reveal span { padding-left:34px; border-left:1px solid rgba(255,255,255,.35); font-size:20px; }
+
+    .base-rate { padding:70px 62px 48px; }
+    .base-head { grid-template-columns:1fr 500px; }
+    .base-head .title { font-size:54px; }
+    .taxi-board { border:2px solid var(--ink); gap:0; }
+    .base-bars { padding:30px; }
+    .math-board { padding:10px 34px 0; background:#f8f8f4; }
+    .posterior { border-top:3px solid var(--coral); }
+
+    .regression { padding:68px 60px 44px; }
+    .reg-map { border:2px solid var(--ink); }
+    .reg-row+.reg-row { border-top:2px solid var(--ink); }
+
+    .prospect { box-shadow:inset 0 0 0 3px var(--ink); }
+    .prospect-left { padding-left:54px; padding-right:48px; }
+    .prospect-left h1 { width:430px; font-size:50px; }
+    .prospect-right { padding-top:70px; }
+    .reference { border:2px solid var(--ink); }
+    .reference div+div { border-left:2px solid var(--ink); }
+
+    .framing { padding:68px 60px 44px; }
+    .framing-layout { border:2px solid var(--ink); gap:0; }
+    .frame-compare { border:0; background:#f8f8f4; }
+    .frame-type+.frame-type { border-left:2px solid var(--ink); }
+    .hundred-result { border-left:6px solid var(--coral); }
+
+    .self-col { top:70px; }
+    .self-col h1 { font-size:39px; }
+    .timeline { border:2px solid rgba(255,255,255,.4); height:220px; }
+    .timeline-half { padding:25px 28px 18px; border:0; }
+    .timeline-half+.timeline-half { border-left:2px solid var(--ink); background:#f8f8f4; }
+
+    .families { padding:68px 58px 42px; }
+    .families-head { grid-template-columns:1fr 470px; }
+    .family-grid { margin-top:30px; border:2px solid var(--ink); }
+    .family { min-height:456px; padding:26px 22px; background:#f8f8f4; }
+    .family+.family { border-left:2px solid var(--ink); }
+    .family:nth-child(even) { background:var(--paper-2); }
+    .family-no { font-size:44px; color:#9eada2; }
+    .family h2 { margin-top:20px; }
+
+    .reflection-copy { top:70px; width:1040px; }
+    .reflection .title { font-size:56px; }
+    .balance { width:930px; }
+    .questions { width:980px; border:2px solid rgba(255,255,255,.45); }
+    .questions li { padding:17px 22px 17px 68px; border-top:0; }
+    .questions li+li { border-top:1px solid rgba(255,255,255,.25); }
+    .questions li:last-child { border-bottom:0; }
+
+    /* Browser review refinements */
+    .cover-copy { width:790px; }
+    .cover-subtitle { width:780px; white-space:nowrap; font-weight:300; }
+    .cover-note { font-size:20px; }
+    .truth-choice.hard { background:#fff; }
+    .truth-choice.hard p { color:var(--ink); }
+    .visible-fragment h2 { font-weight:600; }
+    .evidence-equation strong { font-weight:500; }
+    .wysiati-bottom { padding-top:20px; }
+    .wallet-quote { padding:20px 15px; background:#4b714e; font-family:"Inter Variable",Arial,sans-serif; font-weight:600; }
+    .alternatives { opacity:.6; }
+    .linda-options .focus { font-weight:400; }
+    .linda-desc { font-size:24px; }
+    .option-title { padding-top:20px; font-size:24px; }
+    .teacher-claim { font-size:30px; }
+    .toward-average { background:#336b54; }
+    .toward-average strong { font-size:25px; font-weight:500; }
+    .framing-note { padding-top:16px; }
+    .selves .section-tag { margin-bottom:18px; font-size:28px; font-weight:600; }
+    .reflection .title { width:1080px; font-size:52px; }
+    .reflection-intro { padding-top:16px; font-size:24px; font-weight:300; }
+    .balance { font-weight:500; }
+  </style>
+</head>
+<body>
+  <div class="viewport">
+    <main class="stage" aria-live="polite">
+
+      <section class="slide cover active" data-title="快思慢想">
+        <div class="cover-copy">
+          <p class="cover-label">DANIEL KAHNEMAN · 讀書會分享</p>
+          <h1>快思<span>慢想</span></h1>
+          <p class="cover-subtitle">我們想怎麼做決定、怎麼過生活</p>
+        </div>
+        <p class="cover-note">從直覺怎麼產生答案，到怎麼校正判斷</p>
+        <div class="book-stage"><img src="https://imgs.cwgv.com.tw/books/BCB/BCB490D/cover/thumb/BCB490D.png" alt="天下文化《快思慢想》新版書封"></div>
+        <span class="book-caption">BOOK COVER · COMMONWEALTH PUBLISHING</span>
+      </section>
+
+      <section class="slide systems" data-title="兩種心智運作模式">
+        <span class="page-mark">02 / 14</span>
+        <p class="section-tag">第一部 · 直覺怎麼生成答案</p>
+        <h1 class="title">直覺先回答，<br><em>理性未必驗算</em></h1>
+        <p class="systems-intro">作者把心智活動描述成兩種角色，幫助我們辨認：眼前的答案，是快速直覺產生的，還是經過注意力檢查的？</p>
+        <div class="systems-stage">
+          <article class="system"><span class="system-index">01</span><h2>系統一</h2><p class="system-meta">快速 · 直覺 · 自動</p><ul><li>不費力地辨認與聯想</li><li>根據經驗快速反應</li><li>資訊不足時，也會補出答案</li></ul><div class="system-formula">2 ＋ 2 ＝ 4</div></article>
+          <div class="handoff"><span>先提出答案 → 再決定是否檢查</span></div>
+          <article class="system slow"><span class="system-index">02</span><h2>系統二</h2><p class="system-meta">緩慢 · 費力 · 需要注意力</p><ul><li>推理、比較與計算</li><li>檢查直覺是否合理</li><li>處理不能靠習慣回答的問題</li></ul><div class="system-formula">17 × 24 ＝ ？</div></article>
+        </div>
+        <div class="systems-bottom"><strong>問題不在直覺。</strong><span>而在系統二經常直接接受一個「感覺合理」的答案，沒有真的驗算。</span></div>
+      </section>
+
+      <section class="slide ease" data-title="好理解，不代表是真的">
+        <span class="page-mark">03 / 14</span>
+        <div class="ease-head"><div><p class="section-tag">第一部 · 認知放鬆</p><h1 class="title">好理解，不代表是真的</h1></div><p>同樣難以判斷的資訊，只要更清楚、更熟悉，就可能感覺比較可信。</p></div>
+        <div class="truth-test"><article class="truth-choice hard"><small>A · 較難閱讀</small><p>拿破崙生於1883年。</p></article><article class="truth-choice easy"><small>B · 較容易閱讀</small><p>拿破崙生於1857年。</p></article></div>
+        <div class="ease-bottom"><p class="ease-principle">反覆出現會增加熟悉感；人很難分辨「我聽過」和「這是真的」。</p><article class="browser-story"><h2>馬來西亞入境表單</h2><p>搜尋馬來西亞數位入境卡時，第一個結果是設計完整、操作流暢的非官方付費網站。<strong>當流程毫無阻力，警覺也跟著下降。</strong></p></article></div>
+        <span class="source">官方 MDAC 免費申請，官方網域為 .imi.gov.my</span>
+      </section>
+
+      <section class="slide exposure" data-title="看久了，就會比較喜歡嗎">
+        <span class="page-mark">04 / 14</span>
+        <div class="exposure-title-row"><div><p class="section-tag">第一部 · 單純曝露效應</p><h1 class="title">重複，會把陌生<br>慢慢變成<em>偏好</em></h1></div><p>對原本中性、沒有威脅的刺激，重複接觸可能增加熟悉感與好感。</p></div>
+        <div class="exposure-journey"><div class="exposure-step"><i>01</i><strong>第一次出現</strong><span>陌生，所以先保留</span></div><div class="exposure-step"><i>08</i><strong>反覆但沒有危險</strong><span>熟悉開始像安全訊號</span></div><div class="exposure-step"><i>→</i><strong>做選擇時</strong><span>更容易先想到，也可能更喜歡</span></div></div>
+        <div class="exposure-counter"><p><strong>認知放鬆</strong>描述「訊息處理起來有多順」；<strong>單純曝露</strong>描述「看久了可能更喜歡」。</p><p class="warning">如果原本就很討厭，或重複到令人厭煩，越常看到可能只是越反感。</p></div>
+      </section>
+
+      <section class="slide substitution" data-title="大腦會偷偷換一個簡單問題">
+        <span class="page-mark">05 / 14</span>
+        <p class="section-tag">第一部 · 問題替代與情意捷徑</p>
+        <h1 class="title">難題進來，<br><em>簡單題出去</em></h1>
+        <div class="swap-stage"><article class="question-side"><small>真正困難的問題</small><h2>這個人適不適合這份工作？</h2><p>需要比較能力、經驗、職務需求與實際證據。</p></article><div class="swap-word"><span>換題</span></div><article class="question-side shortcut"><small>比較容易回答的問題</small><h2>我喜不喜歡這個人？</h2><p>一個當下感受，就能快速產生答案。</p></article></div>
+        <div class="second-example"><span>這家公司的財務穩不穩定？</span><span>→</span><span>我喜不喜歡它的產品？</span></div>
+        <p class="affect-line">我們常常不是先判斷一件事好不好，再決定喜不喜歡；而是<strong>先有好惡，再補理由。</strong></p>
+      </section>
+
+      <section class="slide wysiati" data-title="眼前的資訊，很容易被當成全部">
+        <span class="page-mark">06 / 14</span>
+        <div class="wysiati-top"><div><p class="section-tag">第一部 · 你所見的，就是全部</p><h1 class="acronym">WYSIATI</h1><p class="acronym-sub">WHAT YOU SEE IS ALL THERE IS</p></div><p class="wysiati-thesis">我們的信心，常來自<em>故事完整</em>，不是證據完整。</p></div>
+        <div class="view-stage"><article class="visible-fragment"><small>系統一如何製造確定感</small><div class="evidence-equation"><strong>少量線索</strong><b>＋</b><strong>既有聯想</strong><b>＝</b><strong>完整故事</strong></div><h2>故事一旦說得通，<br>「沒看到什麼」就消失了。</h2></article><article class="missing-evidence"><h2>系統二真正該補問的</h2><ol><li>我還缺少什麼證據？</li><li>哪些資料根本沒被看見？</li><li>加入相反證據，結論會不會改變？</li></ol></article></div>
+        <p class="wysiati-bottom">信心經常來自故事有多連貫，而不是資訊有多完整。</p>
+      </section>
+
+      <section class="slide causal" data-title="合理的因果故事，只是一個可能">
+        <div class="causal-copy"><p class="section-tag light">第一部 · 常模與因果故事</p><h1 class="title">合理的因果故事，<br><em>只是一個可能</em></h1><div class="cause-flow"><span>偏離常模</span><b>→</b><span>感到意外</span><b>→</b><span>搜尋原因</span><b>→</b><span>補成故事</span></div><blockquote class="wallet-quote">「在擁擠的紐約大街逛了一天後，他發現自己的皮夾不見了。」</blockquote></div>
+        <aside class="alternatives"><h2>但也可能是</h2><ul><li>掉在餐廳</li><li>忘在旅館</li><li>放進另一個包</li><li>在其他地方遺失</li></ul><p class="causal-check">還有哪些可能？如果原因是真的，我還應看到什麼證據？沒有這個原因，同樣結果仍可能發生嗎？</p></aside>
+        <p class="causal-note">系統一很擅長產生因果故事，卻不擅長提醒我們：這只是一個可能。</p>
+      </section>
+
+      <section class="slide linda" data-title="故事越符合形象，不代表機率越高">
+        <span class="page-mark">08 / 14</span>
+        <div class="linda-head"><div><p class="section-tag">第二部 · 怎麼校正判斷</p><h1 class="title">描述愈像，愈容易<br><em>騙過集合邏輯</em></h1></div><p class="linda-desc">琳達，31 歲，單身、坦率、聰明，主修哲學；學生時代非常關心歧視與社會正義。</p></div>
+        <p class="option-title">請依可能性排序</p>
+        <ol class="linda-options"><li>小學教師</li><li>書店店員，也學瑜伽</li><li>積極參與女性主義運動</li><li>精神醫療社工</li><li>婦女選民聯盟成員</li><li class="focus">銀行行員</li><li>保險業務員</li><li class="focus">銀行行員，而且積極參與女性主義運動</li></ol>
+        <div class="answer-reveal"><strong>第 6 項一定比第 8 項更可能</strong><span>所有「銀行行員且參與女性主義運動」的人，都包含在「銀行行員」之中。完整而合理的故事，不一定是機率最高的故事。</span></div>
+        <div class="answer-cover"><p>先選好你的答案，再揭曉</p><button type="button" data-reveal>揭曉答案</button></div>
+      </section>
+
+      <section class="slide regression" data-title="稱讚後變差，不代表稱讚有害">
+        <span class="page-mark">09 / 14</span>
+        <div class="reg-head"><div><p class="section-tag">第二部 · 平均值迴歸與結果偏見</p><h1 class="title">稱讚後變差，<br><em>不代表稱讚有害</em></h1></div><p class="teacher-claim">一位飛行教官認為：<br>稱讚沒有用，責罵才有效。</p></div>
+        <div class="reg-map"><div class="reg-row"><div class="reg-node"><small>一次極端好表現</small><strong>實力＋狀態＋好運</strong></div><div class="reg-arrow">→</div><div class="reg-node"><small>中間發生</small><strong>受到稱讚</strong></div><div class="reg-arrow">→</div><div class="toward-average"><strong>下一次較普通</strong></div></div><div class="reg-row"><div class="reg-node"><small>一次極端差表現</small><strong>實力＋狀態＋壞運</strong></div><div class="reg-arrow">→</div><div class="reg-node"><small>中間發生</small><strong>受到責罵</strong></div><div class="reg-arrow">→</div><div class="toward-average"><strong>下一次較普通</strong></div></div></div>
+        <div class="reg-explain"><article><h2>平均值迴歸</h2><p>當運氣不再那麼極端，下一次表現自然較接近平均，不一定是稱讚或責罵造成的。</p></article><article><h2>結果偏見</h2><p>好結果不一定證明當初是好決定；評價決策，應回到當時的資訊與過程。</p></article></div>
+      </section>
+
+      <section class="slide prospect" data-title="大腦看的是得失，不只是數字">
+        <div class="green-field"></div><section class="prospect-left"><p class="section-tag">第三部 · 怎麼做決定</p><h1>大腦看的是得失，<br>不只是數字</h1><p class="prospect-lead">人不是客觀看最後擁有多少，而是先找一個參考點，再感受自己正在「得到」還是「失去」。</p><div class="loss-line"><strong>−100 &gt; ＋100</strong><span>失去 100 元的痛，通常大於得到 100 元的快樂。</span></div></section><section class="prospect-right"><p class="map-label">展望理論 · 整張地圖</p><h2 class="map-title">參考點改變，同一件事的感受也會改變</h2><p class="map-copy">損失規避是展望理論中的核心傾向；稟賦效應則是它在生活中可能產生的現象。</p><div class="reference"><div><small>還沒擁有</small><strong>買到是獲得</strong></div><div class="loss"><small>已經擁有</small><strong>交出是損失</strong></div></div><div class="endowment"><h2>稟賦效應</h2><p>東西沒有改變，是「成為我的」改變了參考點，因此放棄它開始感覺像損失。</p></div><img class="cup-image" src="assets/open-doodles-coffee.svg" alt="抱著巨大杯子的手繪人物"></section>
+      </section>
+
+      <section class="slide framing" data-title="一次不敢賭，放進 100 次卻值得">
+        <span class="page-mark">11 / 14</span>
+        <p class="section-tag">第三部 · 廣框與窄框</p><h1 class="title">一次不敢賭，放進 100 次卻值得</h1>
+        <div class="framing-layout"><article class="bet-board"><h2>山謬森的正期望值賭局</h2><div class="bet-row"><span>50% 機率</span><strong>贏 200 元</strong></div><div class="bet-row"><span>50% 機率</span><strong>輸 100 元</strong></div><p class="expected">期望值：0.5 × 200 − 0.5 × 100 ＝ ＋50 元</p></article><div class="frame-compare"><article class="frame-type"><span class="count">1×</span><h2>窄框</h2><p>把每次選擇當成單獨、完整的一次輸贏。單次損失的痛特別明顯。</p></article><article class="frame-type"><span class="count">100×</span><h2>廣框</h2><p>把這次選擇放回長期一系列決定中，讓正期望值比較容易浮現。</p></article></div></div>
+        <div class="hundred-result"><div><strong>預期總收益 5,000 元</strong><span>獨立重複 100 次</span></div><div><strong>整體虧損機率約 0.044%</strong><span>單次輸贏不再是全貌</span></div></div>
+        <div class="risk-policy"><span>損失小且可承受</span><span>每次有正期望值</span><span>風險相對獨立</span><span>不會一次失敗就出局</span></div><p class="framing-note">廣框不是「多賭就會贏」，而是如果每次的機會都受損失規避影響，可能會拒絕掉所有值得嘗試的機會。</p>
+      </section>
+
+      <section class="slide selves" data-title="活過生活的我，和回憶生活的我">
+        <div class="selves-paper"></div><article class="self-col experience"><p class="section-tag light">經驗自我</p><h1>活在當下，<br>感受每一個時刻</h1><p class="self-copy">感受舒服、痛苦、快樂與不安。它在乎的是實際活過的每一段時間。</p><p class="self-question">這段時間實際過得如何？</p></article><article class="self-col memory"><p class="section-tag">記憶自我</p><h1>回頭整理經驗，<br>替人生寫成故事</h1><p class="self-copy">它重新選擇、壓縮和解釋經驗，留下可以理解、可以回看的故事。</p><p class="self-question">這段經驗最後被我記成什麼？</p></article>
+        <div class="timeline"><article class="timeline-half"><h2>經驗幸福：每一刻都算</h2><div class="moments"><i style="height:42%"></i><i style="height:70%"></i><i style="height:48%"></i><i style="height:82%"></i><i style="height:56%"></i><i style="height:35%"></i><i style="height:66%"></i><i style="height:52%"></i></div><p>一天之中，有多少時刻真的過得舒服？</p></article><article class="timeline-half memory-line"><h2>峰終定律：高峰與結尾特別亮</h2><div class="moments"><i style="height:42%"></i><i style="height:70%"></i><i style="height:48%"></i><i class="peak" style="height:82%"></i><i style="height:56%"></i><i style="height:35%"></i><i style="height:66%"></i><i class="end" style="height:52%"></i></div><p>記憶可能忽略大部分過程，只留下最強烈時刻與結尾。</p></article></div>
+      </section>
+
+      <section class="slide families" data-title="一條主線上的五個概念">
+        <span class="page-mark">13 / 14</span>
+        <div class="families-head"><div><p class="section-tag">小結</p><h1 class="title">一條主線上的五個概念</h1></div><p>感覺順暢、合理、符合印象，不一定等於完整或正確。</p></div>
+        <div class="family-grid"><article class="family"><span class="family-no">01</span><h2>大腦喜歡省力</h2><p>系統一<br>認知放鬆<br>問題替代</p><strong>容易回答，就不想費力驗算</strong></article><article class="family"><span class="family-no">02</span><h2>大腦喜歡補故事</h2><p>WYSIATI<br>常模<br>因果故事</p><strong>故事順了，就容易被當成真相</strong></article><article class="family"><span class="family-no">03</span><h2>大腦不擅長直覺機率</h2><p>合取謬誤<br>基率<br>平均值迴歸</p><strong>具體故事常蓋過統計</strong></article><article class="family"><span class="family-no">04</span><h2>大腦對失去特別敏感</h2><p>展望理論<br>稟賦效應<br>廣框與窄框</p><strong>同樣價值，失去更有重量</strong></article><article class="family"><span class="family-no">05</span><h2>大腦把人生記成故事</h2><p>峰終定律<br>經驗自我<br>記憶自我</p><strong>活過的時間，不等於留下的記憶</strong></article></div>
+      </section>
+
+      <section class="slide reflection" data-title="意識到哪些決定或想法值得慢下來">
+        <div class="reflection-copy"><p class="section-tag light">最後的反思</p><h1 class="title">意識到哪些決定或想法值得慢下來</h1><p class="reflection-intro">偏見不代表真相不存在，而是提醒不要把第一個順暢、合理的故事，直接當成完整真相。</p><p class="balance">可以驗算的三個問題：</p><ol class="questions"><li>我回答的是原本的問題，還是比較容易的問題？</li><li>我掌握的是完整證據，還是一個很順的故事？</li><li>我正在被單次得失牽著走，還是在看長期整體？</li></ol></div><span class="final-mark">THINK SLOWER, WHEN IT MATTERS.</span>
+      </section>
+    </main>
+  </div>
+
+  <nav class="nav" aria-label="簡報導覽"><button id="prev" type="button" aria-label="上一頁">←</button><span class="counter" id="counter">01 / 14</span><button id="next" type="button" aria-label="下一頁">→</button><button id="fullscreen" type="button" aria-label="全螢幕">⛶</button></nav>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const stage = document.querySelector('.stage');
+    const viewport = document.querySelector('.viewport');
+    const counter = document.getElementById('counter');
+    const prev = document.getElementById('prev');
+    const next = document.getElementById('next');
+    const fullscreen = document.getElementById('fullscreen');
+    let index = Math.min(Math.max(Number(location.hash.replace('#slide-', '')) - 1 || 0, 0), slides.length - 1);
+
+    function fitStage() {
+      const pad = 20;
+      const scale = Math.min((viewport.clientWidth - pad * 2) / 1440, (viewport.clientHeight - pad * 2) / 810);
+      stage.style.transform = `translate(-50%, -50%) scale(${Math.max(scale, .1)})`;
+    }
+    function show(nextIndex, updateHash = true) {
+      index = Math.min(Math.max(nextIndex, 0), slides.length - 1);
+      slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+      counter.textContent = `${String(index + 1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+      document.title = `${slides[index].dataset.title}｜快思慢想`;
+      if (updateHash) history.replaceState(null, '', `#slide-${index + 1}`);
+    }
+    document.querySelectorAll('[data-reveal]').forEach(button => button.addEventListener('click', () => button.closest('.answer-cover').style.display = 'none'));
+    prev.addEventListener('click', () => show(index - 1));
+    next.addEventListener('click', () => show(index + 1));
+    fullscreen.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.());
+    window.addEventListener('keydown', event => {
+      if (['ArrowRight','PageDown',' '].includes(event.key)) { event.preventDefault(); show(index + 1); }
+      if (['ArrowLeft','PageUp'].includes(event.key)) { event.preventDefault(); show(index - 1); }
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+    });
+    window.addEventListener('resize', fitStage);
+    window.addEventListener('hashchange', () => show(Number(location.hash.replace('#slide-', '')) - 1 || 0, false));
+    fitStage(); show(index, false);
+  </script>
+</body>
+</html>
